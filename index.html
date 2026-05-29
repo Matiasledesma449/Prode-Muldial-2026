@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
   <title>Prode Mundial 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -19,6 +19,9 @@
       --fb:    'Barlow', sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+    }
     body {
       font-family: var(--fb);
       background: var(--neg);
@@ -130,6 +133,21 @@
     .btnwa:hover { background:#1dba5a; transform:translateY(-1px); }
     .waico { width:19px; height:19px; flex-shrink:0; }
 
+    /* Scroll hint (un pequeño indicador visual) */
+    .scroll-hint {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--cel);
+      margin-top: 8px;
+      margin-bottom: 8px;
+      animation: bounce 1s ease infinite;
+      cursor: pointer;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
     @media(max-width:460px){
       .lcard { padding:30px 18px 26px; }
       .main { padding:14px 10px 90px; }
@@ -223,8 +241,35 @@
   function save(){ localStorage.setItem('p26u',JSON.stringify(D.u)); localStorage.setItem('p26v',JSON.stringify(D.v)); }
   window.onload = () => { if(D.u.n) render(); };
 
-  function login(){ const n = document.getElementById('uname').value.trim(); const p = document.getElementById('uphone').value.trim(); if(!n){ alert('¡Poné tu nombre, fiera! 🇦🇷'); return; } D.u = {n,p}; save(); render(); }
-  function salir(){ if(!confirm('¿Cambiar de usuario?')) return; D.u = {n:'',p:''}; localStorage.removeItem('p26u'); document.getElementById('app').classList.remove('on'); document.getElementById('login').classList.add('on'); document.getElementById('uname').value = ''; }
+  function login(){
+    const n = document.getElementById('uname').value.trim();
+    const p = document.getElementById('uphone').value.trim();
+    if(!n){ alert('¡Poné tu nombre, fiera! 🇦🇷'); return; }
+    D.u = {n,p}; 
+    save(); 
+    render();
+    
+    // 🔽 SCROLL AUTOMÁTICO hacia los partidos después de un pequeño delay
+    setTimeout(() => {
+      const primerPartido = document.querySelector('.mc');
+      if(primerPartido) {
+        primerPartido.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        // Si no encuentra partidos, hace scroll al header del fixture
+        const fixtureSection = document.querySelector('.fbanner');
+        if(fixtureSection) fixtureSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 150);
+  }
+
+  function salir(){ 
+    if(!confirm('¿Cambiar de usuario?')) return; 
+    D.u = {n:'',p:''}; 
+    localStorage.removeItem('p26u'); 
+    document.getElementById('app').classList.remove('on'); 
+    document.getElementById('login').classList.add('on'); 
+    document.getElementById('uname').value = ''; 
+  }
 
   function render(){
     document.getElementById('login').classList.remove('on');
@@ -271,6 +316,7 @@
   }
 
   function updateCount(){ document.getElementById('cdone').textContent = PX.filter(p => D.v[p.id]).length; }
+  
   function sendWA(){
     const done = PX.filter(p => D.v[p.id]);
     if(!done.length){ alert('¡Votá algún partido antes de mandar! ⚽'); return; }
@@ -279,8 +325,8 @@
       const r = D.v[px.id]==='L'?`✅ ${px.l.n}`:D.v[px.id]==='E'?'🤝 Empate':`✅ ${px.v.n}`;
       msg += `${px.l.f} ${px.l.n} vs ${px.v.n} ${px.v.f}\n→ ${r}\n`;
     });
-    msg += `\nTotal: ${done.length}/${PX.length} pronósticos 🔥`;
-    window.open(`https://wa.me/5493794577141?text=${encodeURIComponent(msg)}`,'_blank');
+    msg += `\nTotal: ${done.length}/${PX.length} pronósticos 🔥\n\n🇦🇷 ¡Vamos Argentina carajo!`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
   }
 </script>
 </body>
